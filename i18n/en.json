@@ -36,5 +36,7 @@
   "method_singapore": "Singapore",
   "method_tehran": "Tehran",
   "method_turkey": "Turkey",
-  "locale": "en_US"
+  "locale": "en_US",
+  "notify_hint": "Notifications {minutes} min before",
+  "sunrise": "Sunrise"
 }

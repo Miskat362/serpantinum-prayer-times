@@ -58,3 +58,18 @@ test("countdown parts round up to the minute", () => {
     assert.deepEqual(plain(P.countdown(0, 3600000)), { hours: 1, minutes: 0 });
     assert.deepEqual(plain(P.countdown(0, 3660001)), { hours: 1, minutes: 2 });
 });
+
+test("after sunrise the running period is sunrise, not Fajr", () => {
+    const day = [{ id: "isha", at: 100 }, { id: "fajr", at: 1000, sunrise: 1500 }, { id: "dhuhr", at: 2000 }];
+    assert.equal(P.period(day, 500).id, "isha");
+    assert.equal(P.period(day, 1200).id, "fajr");
+    assert.deepEqual(plain(P.period(day, 1600)), { id: "sunrise", at: 1500 });
+    assert.equal(P.period(day, 2100).id, "dhuhr");
+    assert.equal(P.period(day, 0), null);
+});
+
+test("the timeline carries the sunrise of each Fajr", () => {
+    const list = P.timeline(Date.UTC(2026, 11, 30, 6), 23.8103, 90.4125, "karachi", "hanafi");
+    for (const fajr of list.filter((p) => p.id === "fajr"))
+        assert.ok(fajr.sunrise > fajr.at);
+});

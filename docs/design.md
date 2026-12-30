@@ -11,8 +11,7 @@ As a plugin it installs from the marketplace and needs no change to either.
 - Settings: calculation method, madhab, reminder minutes, open on hover, 24-hour clock.
 - English and Bangla.
 
-Not included: an on/off switch (enable or disable the plugin instead), the sun arc (the SDK
-has none, so the panel uses a progress bar), and terminal commands that open the panel. There is
+Not included: an on/off switch (enable or disable the plugin instead), and terminal commands that open the panel. There is
 one IPC method, `status`, which prints the next prayer.
 
 ## Calculation
@@ -33,6 +32,7 @@ since the solstice are kept within one year, which `salah` does not do.
 | `Main.qml` | State shared by every screen, one timer per minute, notifications |
 | `BarPrayer.qml` | Bar module, hover and pin |
 | `PrayerPanel.qml` | Panel content |
+| `Arc.qml` | The arc; the SDK has none |
 
 ## Performance
 One timer that fires at each minute boundary. No animation. The panel exists only while open.

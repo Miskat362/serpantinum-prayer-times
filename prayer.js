@@ -225,7 +225,10 @@ function timeline(now, latitude, longitude, method, madhab) {
         if (times === null) return [];
         for (var j = 0; j < wanted[i][1].length; j++) {
             var id = wanted[i][1][j];
-            list.push({ id: id, at: times[id], day: wanted[i][0] });
+            var entry = { id: id, at: times[id], day: wanted[i][0] };
+            if (id === "fajr")
+                entry.sunrise = times.sunrise;
+            list.push(entry);
         }
     }
     return list;
@@ -242,6 +245,14 @@ function currentPrayer(list, now) {
     for (var i = 0; i < list.length; i++)
         if (list[i].at <= now) found = list[i];
     return found;
+}
+
+// What is running now. Fajr ends at sunrise, long before Dhuhr starts.
+function period(list, now) {
+    var current = currentPrayer(list, now);
+    if (current && current.sunrise !== undefined && now >= current.sunrise)
+        return { id: "sunrise", at: current.sunrise };
+    return current;
 }
 
 function reminderKey(prayer) {

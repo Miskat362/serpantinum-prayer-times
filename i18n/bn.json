@@ -36,5 +36,7 @@
   "method_singapore": "সিঙ্গাপুর",
   "method_tehran": "তেহরান",
   "method_turkey": "তুরস্ক",
-  "locale": "bn_BD"
+  "locale": "bn_BD",
+  "notify_hint": "{minutes} মিনিট আগে নোটিফিকেশন",
+  "sunrise": "সূর্যোদয়"
 }

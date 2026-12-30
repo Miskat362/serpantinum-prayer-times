@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.sdk
+import "prayer.js" as Prayer
 
 PluginCard {
     id: root
@@ -10,7 +11,9 @@ PluginCard {
 
     readonly property var main: plugin.main
     readonly property var next: main.next
-    readonly property var current: main.current
+    readonly property var current: Prayer.period(main.times, main.now)
+    readonly property color accent: plugin.theme.teal
+    readonly property var icons: ({ "fajr": "󰖜", "dhuhr": "󰖙", "asr": "󰖕", "maghrib": "󰖛", "isha": "󰖔" })
     readonly property bool ready: main.times.length > 0
 
     // Today's five; after Isha the Fajr row shows tomorrow's
@@ -32,6 +35,21 @@ PluginCard {
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: root.plugin.s(10)
+
+            Rectangle {
+                implicitWidth: root.plugin.s(34)
+                implicitHeight: root.plugin.s(34)
+                radius: root.plugin.s(11)
+                color: Qt.alpha(root.accent, 0.16)
+
+                PluginIcon {
+                    anchors.centerIn: parent
+                    text: "󱠧"
+                    color: root.accent
+                    font.pixelSize: root.plugin.s(18)
+                }
+            }
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -70,93 +88,174 @@ PluginCard {
             font.pixelSize: root.plugin.s(12)
         }
 
-        ColumnLayout {
+        Item {
             Layout.fillWidth: true
-            visible: root.ready && root.next !== null
-            spacing: root.plugin.s(4)
+            implicitHeight: root.plugin.s(132)
+            visible: root.ready && root.current !== null && root.next !== null
 
-            RowLayout {
-                Layout.fillWidth: true
+            Arc {
+                anchors.fill: parent
+                anchors.leftMargin: root.plugin.s(10)
+                anchors.rightMargin: root.plugin.s(10)
+                progress: root.current && root.next ? (root.main.now - root.current.at) / (root.next.at - root.current.at) : 0
+                accent: root.accent
+                labelColor: root.plugin.theme.subtext0
+                labelSize: root.plugin.s(10.5)
+                stroke: root.plugin.s(5)
+                startText: root.current ? root.main.clock(root.current.at) : ""
+                endText: root.next ? root.main.clock(root.next.at) : ""
+            }
 
-                // The next prayer, not the last one: Fajr is over at sunrise, long before Dhuhr
+            Column {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: root.plugin.s(42)
+                spacing: root.plugin.s(3)
+
                 PluginText {
-                    Layout.fillWidth: true
-                    text: root.next ? root.main.name(root.next.id) : ""
-                    font.pixelSize: root.plugin.s(18)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.current ? root.main.name(root.current.id) : ""
+                    font.pixelSize: root.plugin.s(17)
                     font.bold: true
                 }
 
-                PluginText {
-                    text: root.next ? root.plugin.t("in", "in {time}").replace("{time}", root.main.timeLeft(root.next.at)) : ""
-                    color: root.plugin.theme.teal
-                    font.pixelSize: root.plugin.s(12)
-                }
-            }
-
-            // Time passed between the last prayer and the next
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: root.plugin.s(5)
-                radius: height / 2
-                color: root.plugin.theme.surface1
-
-                Rectangle {
-                    width: root.current && root.next
-                        ? parent.width * Math.max(0, Math.min(1, (root.main.now - root.current.at) / (root.next.at - root.current.at)))
-                        : 0
-                    height: parent.height
-                    radius: parent.radius
-                    color: root.plugin.theme.teal
-                }
-            }
-        }
-
-        Repeater {
-            model: root.rows
-
-            delegate: Rectangle {
-                id: row
-                required property var modelData
-                readonly property bool isNext: root.next !== null && modelData.at === root.next.at
-                readonly property color ink: isNext ? root.plugin.theme.base : root.plugin.theme.text
-
-                Layout.fillWidth: true
-                implicitHeight: root.plugin.s(30)
-                radius: root.plugin.theme.borderRadius / 2
-                color: isNext ? root.plugin.theme.teal : root.plugin.theme.surface0
-                opacity: !isNext && modelData.at <= root.main.now ? 0.55 : 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: root.plugin.s(10)
-                    anchors.rightMargin: root.plugin.s(10)
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: root.plugin.s(5)
 
                     PluginText {
-                        Layout.fillWidth: true
-                        text: root.main.name(row.modelData.id)
-                            + (row.modelData.day === 1 ? " · " + root.plugin.t("tomorrow", "Tomorrow") : "")
-                        color: row.ink
-                        font.pixelSize: root.plugin.s(12)
-                        font.bold: row.isNext
-                    }
-
-                    PluginText {
-                        text: root.main.clock(row.modelData.at)
-                        color: row.ink
-                        font.pixelSize: root.plugin.s(12)
+                        text: root.next ? "→ " + root.main.name(root.next.id) : ""
+                        color: root.plugin.theme.subtext0
+                        font.pixelSize: root.plugin.s(10.5)
                         font.bold: true
                     }
+
+                    Pill {
+                        visible: root.next !== null && root.next.day === 1
+                        text: root.plugin.t("tomorrow", "Tomorrow")
+                        size: root.plugin.s(8)
+                    }
+                }
+
+                Pill {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.next ? root.plugin.t("in", "in {time}").replace("{time}", root.main.timeLeft(root.next.at)) : ""
+                    size: root.plugin.s(9.5)
                 }
             }
         }
 
-        PluginText {
+        RowLayout {
             Layout.fillWidth: true
             visible: root.ready
-            text: root.plugin.t("method_" + root.main.method, root.main.method) + " · " + root.plugin.t(root.main.madhab, root.main.madhab)
-            color: root.plugin.theme.subtext0
-            font.pixelSize: root.plugin.s(10)
-            elide: Text.ElideRight
+            spacing: root.plugin.s(6)
+
+            Repeater {
+                model: root.rows
+
+                delegate: Rectangle {
+                    id: card
+                    required property var modelData
+                    readonly property bool isNext: root.next !== null && modelData.at === root.next.at
+                    readonly property color ink: isNext ? root.plugin.theme.base : root.plugin.theme.text
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    implicitHeight: root.plugin.s(88)
+                    radius: root.plugin.theme.borderRadius
+                    color: isNext ? root.accent : root.plugin.theme.surface0
+                    opacity: !isNext && modelData.at <= root.main.now ? 0.5 : 1
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - root.plugin.s(4)
+                        spacing: root.plugin.s(3)
+
+                        PluginText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.main.name(card.modelData.id)
+                            color: card.ink
+                            font.pixelSize: root.plugin.s(10)
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+
+                        PluginIcon {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.icons[card.modelData.id]
+                            color: card.isNext ? card.ink : root.accent
+                            font.pixelSize: root.plugin.s(17)
+                        }
+
+                        PluginText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.main.clock(card.modelData.at)
+                            color: card.ink
+                            font.pixelSize: root.plugin.s(9.5)
+                            font.bold: true
+                        }
+
+                        Pill {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            visible: card.modelData.day === 1
+                            text: root.plugin.t("tomorrow", "Tomorrow")
+                            size: root.plugin.s(7)
+                            ink: card.ink
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            visible: root.ready
+            color: Qt.alpha(root.plugin.theme.surface1, 0.4)
+        }
+
+        Column {
+            Layout.fillWidth: true
+            visible: root.ready
+            spacing: root.plugin.s(2)
+
+            PluginText {
+                width: parent.width
+                text: root.plugin.t("method_" + root.main.method, root.main.method) + " · " + root.plugin.t(root.main.madhab, root.main.madhab)
+                color: root.plugin.theme.subtext1
+                font.pixelSize: root.plugin.s(10)
+                elide: Text.ElideRight
+            }
+
+            PluginText {
+                width: parent.width
+                visible: root.plugin.setting("reminders", true) && root.plugin.setting("offset", 10) > 0
+                text: root.plugin.t("notify_hint", "Notifications {minutes} min before").replace("{minutes}", root.plugin.setting("offset", 10))
+                color: root.plugin.theme.subtext0
+                font.pixelSize: root.plugin.s(9.5)
+                elide: Text.ElideRight
+            }
+        }
+    }
+
+    component Pill: Rectangle {
+        property alias text: label.text
+        property real size: 10
+        property color ink: root.accent
+
+        implicitWidth: label.implicitWidth + size * 1.4
+        implicitHeight: size * 1.9
+        radius: height / 2
+        color: Qt.alpha(ink, 0.18)
+
+        PluginText {
+            id: label
+            anchors.centerIn: parent
+            color: parent.ink
+            font.pixelSize: parent.size
+            font.bold: true
         }
     }
 }

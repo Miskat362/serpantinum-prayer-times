@@ -113,7 +113,7 @@ BarFace {
             anchor.rect.height: 1
             anchor.edges: side
             anchor.gravity: side
-            implicitWidth: root.s(300)
+            implicitWidth: root.s(360)
             implicitHeight: panel.implicitHeight
             color: "transparent"
             visible: true
