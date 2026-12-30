@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "miskat362.prayer-times",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": [
+    "Miskat362"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Miskat362/serpantinum-prayer-times",
+  "tags": [
+    "prayer",
+    "salah",
+    "islam",
+    "time",
+    "reminder"
+  ],
+  "serpantinum": ">=2.8.0",
+  "api": 1,
+  "icon": "󱠧",
+  "i18n": "i18n",
+  "permissions": [
+    "location"
+  ],
+  "main": "Main.qml",
+  "contributes": {
+    "barModules": [
+      {
+        "id": "prayer",
+        "name": "@name",
+        "icon": "󱠧",
+        "face": "BarPrayer.qml"
+      }
+    ],
+    "settings": [
+      {
+        "key": "method",
+        "type": "select",
+        "label": "@set_method",
+        "default": "muslim_world_league",
+        "options": [
+          {
+            "value": "muslim_world_league",
+            "label": "@method_muslim_world_league"
+          },
+          {
+            "value": "egyptian",
+            "label": "@method_egyptian"
+          },
+          {
+            "value": "karachi",
+            "label": "@method_karachi"
+          },
+          {
+            "value": "umm_al_qura",
+            "label": "@method_umm_al_qura"
+          },
+          {
+            "value": "dubai",
+            "label": "@method_dubai"
+          },
+          {
+            "value": "moonsighting_committee",
+            "label": "@method_moonsighting_committee"
+          },
+          {
+            "value": "north_america",
+            "label": "@method_north_america"
+          },
+          {
+            "value": "kuwait",
+            "label": "@method_kuwait"
+          },
+          {
+            "value": "qatar",
+            "label": "@method_qatar"
+          },
+          {
+            "value": "singapore",
+            "label": "@method_singapore"
+          },
+          {
+            "value": "tehran",
+            "label": "@method_tehran"
+          },
+          {
+            "value": "turkey",
+            "label": "@method_turkey"
+          }
+        ]
+      },
+      {
+        "key": "madhab",
+        "type": "select",
+        "label": "@set_madhab",
+        "default": "shafi",
+        "options": [
+          {
+            "value": "shafi",
+            "label": "@shafi"
+          },
+          {
+            "value": "hanafi",
+            "label": "@hanafi"
+          }
+        ]
+      },
+      {
+        "key": "reminders",
+        "type": "switch",
+        "label": "@set_notify",
+        "default": true
+      },
+      {
+        "key": "offset",
+        "type": "number",
+        "label": "@set_offset",
+        "description": "@set_offset_desc",
+        "default": 10,
+        "min": 0,
+        "max": 180,
+        "showIf": {
+          "reminders": true
+        }
+      },
+      {
+        "key": "openOnHover",
+        "type": "switch",
+        "label": "@set_hover",
+        "default": true
+      },
+      {
+        "key": "clock24",
+        "type": "switch",
+        "label": "@set_clock",
+        "default": true
+      }
+    ]
+  }
+}
